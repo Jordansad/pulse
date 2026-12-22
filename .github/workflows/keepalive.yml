@@ -1,0 +1,18 @@
+# GitHub suspend les tâches planifiées d'un dépôt sans activité depuis 60 jours :
+# un petit commit mensuel garde « pulse » éveillé.
+name: keepalive
+on:
+  schedule:
+    - cron: '17 4 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  touch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          date -u +%F > .keepalive
+          git -c user.name="pulse" -c user.email="actions@users.noreply.github.com" commit -qam "keepalive $(date -u +%F)" || exit 0
+          git push -q

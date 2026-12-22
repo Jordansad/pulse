@@ -1,0 +1,25 @@
+# Réveille mes applications toutes les 10 minutes (agents planifiés, veille du robot).
+# Les adresses et clés sont dans les secrets du dépôt : rien de sensible ici.
+name: pulse
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping
+        env:
+          T1_URL: ${{ secrets.T1_URL }}
+          T1_KEY: ${{ secrets.T1_KEY }}
+          T2_URL: ${{ secrets.T2_URL }}
+          T2_KEY: ${{ secrets.T2_KEY }}
+        run: |
+          ping() { [ -n "$1" ] && [ -n "$2" ] || { echo "$3 : non configuré"; return 0; }
+            echo "$3 : $(curl -s -o /dev/null -w '%{http_code}' -m 60 -H "Authorization: Bearer $2" "$1" || echo erreur)"; }
+          ping "$T1_URL" "$T1_KEY" cible-1
+          ping "$T2_URL" "$T2_KEY" cible-2
